@@ -22,7 +22,7 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "axes.edgeco
 
 # ---------------- constants ----------------
 L_GLASS = 0.184             # m
-INTB = 1.0420e-3           # T m / A, integral of B over the glass per amp, from field_integral.py
+INTB = 1.0563e-3           # T m / A, integral of B over the glass per amp, from field_integral.py
 SELL_B = [1.216401250, 0.133664540, 0.883399468]          # Schott LLF1 datasheet
 SELL_C = [0.008578072, 0.0420143003, 107.59306000]
 LAM = 0.520                 # um

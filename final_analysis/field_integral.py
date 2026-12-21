@@ -4,9 +4,12 @@ Field integral of the final LLF1 solenoid
 
 Coil (as built):
   - 3D-printed PETG barrel, 28 mm bore, 34 mm outer diameter, 190 mm winding length
-  - one layer of paper (~0.1 mm) between the barrel and the first layer
-  - 7 layers of 1.15 mm enamelled copper wire, about 135 turns per layer, N ~ 945
-  - radial spacing between layers 1.2 mm
+  - one layer of paper (~0.1 mm) between the barrel and the first layer, and between every two layers
+  - 7 layers of enamelled copper wire, 1.15 mm bare conductor (IEC 60317, grade 2),
+    about 1.23 mm with enamel
+  - N = 960 +- 10 turns in total (counted); 135 of them in the outer layer, so about
+    137.5 per inner layer (axial pitch ~1.38 mm, slightly loose winding)
+  - radial spacing between layers 1.33 mm (1.23 mm insulated wire + 0.1 mm paper)
 Glass: LLF1, 184 mm long, centred in the coil.
 
 For one layer of radius R, length l and turn density n_t, the on-axis field is
@@ -20,34 +23,35 @@ import numpy as np
 
 MU0 = 4e-7 * np.pi
 
-N_TOTAL = 945            # total turns (130-140 per layer counted while winding)
-LAYERS = 7
+TURNS = np.array([138, 137, 138, 137, 138, 137, 135])   # inner -> outer layer
+N_TOTAL = int(TURNS.sum())                             # 960 (counted, +- 10)
+LAYERS = len(TURNS)
+WIRE_INS = 0.00123       # m, insulated wire diameter
 L_WIND = 0.190           # m, winding length
 R_BARREL = 0.017         # m, barrel outer radius (34 mm OD)
 PAPER = 0.0001           # m, one layer of paper
-LAYER_PITCH = 0.0012     # m, radial spacing between layers
+LAYER_PITCH = 0.00133    # m, radial spacing: insulated wire + 0.1 mm paper between layers
 L_GLASS = 0.184          # m
 
 
-def layer_radii(r0=R_BARREL + PAPER, pitch=LAYER_PITCH):
-    return r0 + (np.arange(LAYERS) + 0.5) * pitch
+def layer_radii(r0=R_BARREL + PAPER, pitch=LAYER_PITCH, wire=WIRE_INS):
+    """centre radius of each layer: first layer sits on the paper, then one pitch per layer"""
+    return r0 + wire / 2 + np.arange(LAYERS) * pitch
 
 
 def integral_closed_form(radii, a=L_GLASS / 2, current=1.0):
-    n_t = N_TOTAL / LAYERS / L_WIND
-    return sum(MU0 * n_t * current * (np.hypot(a + L_WIND / 2, R) - np.hypot(a - L_WIND / 2, R))
-               for R in radii)
+    return sum(MU0 * (n / L_WIND) * current * (np.hypot(a + L_WIND / 2, R) - np.hypot(a - L_WIND / 2, R))
+               for n, R in zip(TURNS, radii))
 
 
 def bz_loop_sum(z, radii, current=1.0):
     """Exact on-axis field: sum of single circular loops, mu0 I R^2 / (2 (R^2+dz^2)^1.5)."""
-    per_layer = N_TOTAL // LAYERS
-    zt = (np.arange(per_layer) + 0.5) / per_layer * L_WIND - L_WIND / 2
     b = np.zeros_like(z)
-    for R in radii:
+    for n, R in zip(TURNS, radii):
+        zt = (np.arange(n) + 0.5) / n * L_WIND - L_WIND / 2
         dz = z[:, None] - zt[None, :]
         b += (MU0 * current * R**2 / (2 * (R**2 + dz**2) ** 1.5)).sum(axis=1)
-    return b * N_TOTAL / (per_layer * LAYERS)     # rescale to exactly N_TOTAL turns
+    return b
 
 
 if __name__ == "__main__":
@@ -66,7 +70,7 @@ if __name__ == "__main__":
         Rd = layer_radii(R_BARREL + PAPER + d)
         print(f"radii {d * 1e3:+.0f} mm -> {integral_closed_form(Rd) * 1e3:.4f} mT m / A "
               f"({100 * (integral_closed_form(Rd) / I_int - 1):+.2f} %)")
-    for dn in (-35, 35):
+    for dn in (-10, 10):
         print(f"N {N_TOTAL + dn} -> {I_int * (N_TOTAL + dn) / N_TOTAL * 1e3:.4f} mT m / A")
     try:
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
