@@ -184,16 +184,25 @@ widths(wm, [12, 10, 10, 13, 3, 30, 12])
 
 # ---------------- Drift test ----------------
 wd = wb.create_sheet("Drift_test")
-wd["A1"] = "Mechanical drift test: 10 consecutive 360° scans at I = 0"; wd["A1"].font = T
-d0 = pd.read_csv(f"{D}/faraday_kayma_20261211_184805.csv"); d1 = pd.read_csv(f"{D}/faraday_kayma_20261212_124926.csv")
-dd = pd.DataFrame({"Scan": d0.tarama_no, "t (s)": d0.t_s, "theta0, idler on bare M4 screw (deg)": d0.theta0_derece,
-                   "theta0, idler on ball bearing (deg)": d1.theta0_derece})
-a, b = table(wd, 3, dd, ["0", "0.0", "0.000", "0.000"])
-wd["F3"], wd["G3"] = "Drift, bare screw (deg/scan)", f"=SLOPE(C{a}:C{b},A{a}:A{b})"
-wd["F4"], wd["G4"] = "Drift, ball bearing (deg/scan)", f"=SLOPE(D{a}:D{b},A{a}:A{b})"
-wd["F5"], wd["G5"] = "Scatter about trend, bearing (deg)", f"=STEYX(D{a}:D{b},A{a}:A{b})"
-for c in ("G3", "G4", "G5"): wd[c].number_format = "0.000"
-widths(wd, [7, 8, 22, 22, 3, 36, 10])
+wd["A1"] = "Mechanical drift test: consecutive 360° scans at I = 0"; wd["A1"].font = T
+wd["A2"] = ("Bare M4 screw: faraday_kayma_20261211_181354, first 6 scans (the mount loosened after scan 6 and the test "
+            "was stopped). Ball bearing: faraday_kayma_20261212_124926, 10 scans."); wd["A2"].font = NOTE
+d0 = pd.read_csv(f"{D}/faraday_kayma_20261211_181354.csv").iloc[:6]
+d1 = pd.read_csv(f"{D}/faraday_kayma_20261212_124926.csv")
+header(wd, 4, ["Scan", "theta0, bare M4 screw (deg)", "theta0, ball bearing (deg)"])
+for k in range(10):
+    r = 5 + k
+    wd.cell(r, 1, int(d1.tarama_no[k])).font = BLUE
+    if k < 6:
+        c = wd.cell(r, 2, float(d0.theta0_derece[k])); c.font = BLUE; c.number_format = "0.000"
+    c = wd.cell(r, 3, float(d1.theta0_derece[k])); c.font = BLUE; c.number_format = "0.000"
+wd["E4"], wd["F4"] = "Drift, bare screw (deg/scan, linear fit)", "=SLOPE(B5:B10,A5:A10)"
+wd["E5"], wd["F5"] = "Total change, bare screw (deg, scans 1-6)", "=B10-B5"
+wd["E6"], wd["F6"] = "Drift, ball bearing (deg/scan, linear fit)", "=SLOPE(C5:C14,A5:A14)"
+wd["E7"], wd["F7"] = "Total change, ball bearing (deg, scans 1-10)", "=C14-C5"
+wd["E8"], wd["F8"] = "Scatter about trend, ball bearing (deg)", "=STEYX(C5:C14,A5:A14)"
+for c in ("F4", "F5", "F6", "F7", "F8"): wd[c].number_format = "0.000"
+widths(wd, [7, 26, 26, 3, 44, 10])
 
 # ---------------- 0-3 A ----------------
 w3 = wb.create_sheet("0-3A_supplementary")

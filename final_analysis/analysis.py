@@ -148,35 +148,39 @@ save(fig, "fig5_verdet_comparison")
 
 # ================= 5. Drift test before/after bearing =================
 # theta0 of each scan is re-fitted from the raw scans and checked against the logged value
-def drift_theta0(name):
+def drift_theta0(name, n_scans=None):
     log = pd.read_csv(f"{D}/{name}.csv")
     raw = pd.read_csv(f"{D}/{name}_ham.csv")
+    if n_scans is not None:
+        log = log.iloc[:n_scans]
     fit = []
     for k, g in raw.groupby("tarama_no"):   # raw scan k (0-based) = logged scan k + 1
+        if k >= len(log):
+            break
         q, _ = curve_fit(malus, g.aci_derece, g.V, p0=[0.6, log.theta0_derece[k], 0.01])
         fit.append(q[1] - 180 * np.round((q[1] - log.theta0_derece[k]) / 180))
     fit = np.array(fit)
     assert np.max(np.abs(fit - log.theta0_derece.values)) < 1e-3, name
     return log.tarama_no.values, fit
 
-n0, t0d = drift_theta0("faraday_kayma_20261211_184805")   # idler on bare M4 screw
+# Idler on a bare M4 screw: first six scans of the 11 Dec test. After scan 6 the
+# analyzer mount loosened mechanically and the test was stopped, so scans 7-10 are not used.
+n0, t0d = drift_theta0("faraday_kayma_20261211_181354", n_scans=6)
 n1, t1d = drift_theta0("faraday_kayma_20261212_124926")   # idler on ball bearing
-fig, (axa, axb) = plt.subplots(2, 1, figsize=(6.5, 5.6), sharex=True)
-axa.plot(n0, t0d - t0d[0], "o-", color=C2, ms=6, lw=1.5, mec="white", mew=1)
-axa.set_ylabel(r"$\theta_0 - \theta_0^{(1)}$ (deg)")
-axa.set_title("(a) Idler gear on a bare M4 screw", fontsize=10, loc="left")
-axb.plot(n1, t1d - t1d[0], "o-", color=C1, ms=6, lw=1.5, mec="white", mew=1)
-axb.set_ylim(-0.3, 0.3)
-axb.set_ylabel(r"$\theta_0 - \theta_0^{(1)}$ (deg)")
-axb.set_title("(b) Idler gear on a ball bearing (expanded scale)", fontsize=10, loc="left")
-axb.set_xlabel("Consecutive 360° scan number (I = 0)"); axb.set_xticks(range(1, 11))
+fig, ax = plt.subplots(figsize=(6.5, 4.2))
+ax.plot(n0, t0d - t0d[0], "o-", color=C2, ms=7, lw=1.5, mec="white", mew=1, label="Idler gear on a bare M4 screw")
+ax.plot(n1, t1d - t1d[0], "o-", color=C1, ms=7, lw=1.5, mec="white", mew=1, label="Idler gear on a ball bearing")
+ax.axhline(0, color=INK2, lw=0.8)
+ax.set_xlabel("Consecutive 360° scan number (I = 0)"); ax.set_xticks(range(1, 11))
+ax.set_ylabel(r"$\theta_0 - \theta_0^{(1)}$ (deg)")
+ax.legend(frameon=False, fontsize=9, loc="upper left")
 save(fig, "fig6_drift_test_bearing")
-R["drift_before_fit_slope"] = float(np.polyfit(n0, t0d, 1)[0])
-R["drift_before_total"] = float(t0d[-1] - t0d[0])
-R["drift_before_steps"] = np.diff(t0d).tolist()
-R["drift_after_fit_slope"] = float(np.polyfit(n1, t1d, 1)[0])
-R["drift_after_total"] = float(t1d[-1] - t1d[0])
-R["drift_after_std"] = float(np.std(t1d - np.polyval(np.polyfit(n1, t1d, 1), n1), ddof=2))
+for tag, n, t in (("before", n0, t0d), ("after", n1, t1d)):
+    p = np.polyfit(n, t, 1)
+    R[f"drift_{tag}_fit_slope"] = float(p[0])
+    R[f"drift_{tag}_total"] = float(t[-1] - t[0])
+    R[f"drift_{tag}_steps"] = np.diff(t).tolist()
+    R[f"drift_{tag}_scatter"] = float(np.std(t - np.polyval(p, n), ddof=2))
 
 # ================= 7. raw fixed-analyzer time trace =================
 old = pd.read_csv(f"{D}/faraday_sirali_20261216_181956_ham.csv")

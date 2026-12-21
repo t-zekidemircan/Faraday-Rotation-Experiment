@@ -50,7 +50,8 @@ Every file is a CSV written by the acquisition scripts during the measurements. 
 | `faraday_faz_20261216_173916*.csv` | Malus-phase method, ±1.5 A: 9 full scans in 2° steps (`_ham` = raw data) |
 | `faraday_sirali_20261216_181956*.csv`, `faraday_repeat_20261216_184653*.csv` | Fixed-analyzer method, ±1.5 A (30 s per current, 5 Hz) |
 | `faraday_sirali_20261216_164152*.csv`, `faraday_faz_20261216_160439*.csv` | Runs from 0 to 3 A (supplementary) |
-| `faraday_kayma_20261211_184805*.csv` | Drift test, idler gear on a bare M4 screw: 10 consecutive scans at I = 0 |
+| `faraday_kayma_20261211_181354*.csv` | Drift test, idler gear on a bare M4 screw. Only the first 6 scans are used: after scan 6 the mount loosened and the test was stopped. |
+| `faraday_kayma_20261211_184805*.csv` | A later bare-screw drift test from the same evening, after the mount had loosened. Not used in the report. |
 | `faraday_kayma_20261212_124926*.csv` | Drift test, idler gear on a ball bearing: 10 consecutive scans at I = 0 |
 | `sifir_20261216_171500.csv` | 30 s photodiode record at I = 0, used for the noise estimate |
 
@@ -69,7 +70,7 @@ Figure numbers are those of the final report. Every figure is made by `analysis.
 | Report figure | Output file | Data file(s) in `data/` | Excel sheet |
 |---|---|---|---|
 | Fig. 3, Malus calibration | `fig1_malus_calibration` | `faraday_faz_20261216_173916_ham.csv`, scan `adim_no = 0` (the I = 0 scan that opens the phase-method run) | `Malus_calibration` |
-| Fig. 4, Drift test | `fig6_drift_test_bearing` | (a) `faraday_kayma_20261211_184805.csv` (logged θ₀) and `_ham.csv` (raw scans, re-fitted); (b) the same for `faraday_kayma_20261212_124926` | `Drift_test` |
+| Fig. 4 and Table 2, Drift test | `fig6_drift_test_bearing` | Bare screw: `faraday_kayma_20261211_181354.csv` (logged θ₀, first 6 scans) and `_ham.csv` (raw scans, re-fitted). Bearing: the same files of `faraday_kayma_20261212_124926` (10 scans) | `Drift_test` |
 | Fig. 5, Fixed analyzer θ_F vs I | `fig2_fixed_analyzer_rotation_vs_current` | `faraday_repeat_20261216_184653_result.csv` (θ_F and errors). Raw samples: `faraday_sirali_20261216_181956_ham.csv` and `faraday_repeat_20261216_184653_new_raw.csv` | `Fixed_analyzer`, `Raw_fixed_analyzer` |
 | Fig. 6, Close-up of the minimum | `fig4_phase_method_minimum_zoom` | `faraday_faz_20261216_173916_ham.csv`, scans `adim_no = 7` (−1.5 A), `0` (0 A), `3` (+1.5 A) | `Raw_phase_scans` |
 | Fig. 7, Malus phase shift vs I | `fig3_phase_method_shift_vs_current` | `faraday_faz_20261216_173916_ham.csv` (all 9 scans, re-fitted); `faraday_faz_20261216_173916.csv` (θ₀ logged during the run, for comparison) | `Phase_method`, `Raw_phase_scans` |
