@@ -6,8 +6,8 @@ We measured the Verdet constant of Schott LLF1 glass at 520 nm with a home-built
 
 | Method | Verdet constant (rad T⁻¹ m⁻¹) |
 |---|---|
-| Fixed analyzer at 45° | 12.26 ± 0.34 (stat) ± 0.38 (sys) |
-| Malus phase shift | 11.58 ± 0.47 (stat) ± 0.36 (sys) |
+| Fixed analyzer at 45° | 12.46 ± 0.35 (stat) ± 0.14 (sys) |
+| Malus phase shift | 11.76 ± 0.48 (stat) ± 0.14 (sys) |
 | Becquerel estimate | 13.7 ± 0.6 |
 
 ## Repository layout

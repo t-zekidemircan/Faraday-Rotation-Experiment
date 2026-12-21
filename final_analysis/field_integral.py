@@ -7,8 +7,8 @@ Coil (as built):
   - one layer of paper (~0.1 mm) between the barrel and the first layer, and between every two layers
   - 7 layers of enamelled copper wire, 1.15 mm bare conductor (IEC 60317, grade 2),
     about 1.23 mm with enamel
-  - about 140 turns in each of the six inner layers and 135 in the outer layer, N ~ 975
-    (axial pitch 190 mm / 140 = 1.36 mm, slightly loose winding)
+  - N = 960 +- 10 turns in total (counted); 135 of them in the outer layer, so about
+    137.5 per inner layer (axial pitch ~1.38 mm, slightly loose winding)
   - radial spacing between layers 1.33 mm (1.23 mm insulated wire + 0.1 mm paper)
 Glass: LLF1, 184 mm long, centred in the coil.
 
@@ -23,8 +23,8 @@ import numpy as np
 
 MU0 = 4e-7 * np.pi
 
-TURNS = np.array([140, 140, 140, 140, 140, 140, 135])   # inner -> outer layer
-N_TOTAL = int(TURNS.sum())                             # 975
+TURNS = np.array([138, 137, 138, 137, 138, 137, 135])   # inner -> outer layer
+N_TOTAL = int(TURNS.sum())                             # 960 (counted, +- 10)
 LAYERS = len(TURNS)
 WIRE_INS = 0.00123       # m, insulated wire diameter
 L_WIND = 0.190           # m, winding length
@@ -70,7 +70,7 @@ if __name__ == "__main__":
         Rd = layer_radii(R_BARREL + PAPER + d)
         print(f"radii {d * 1e3:+.0f} mm -> {integral_closed_form(Rd) * 1e3:.4f} mT m / A "
               f"({100 * (integral_closed_form(Rd) / I_int - 1):+.2f} %)")
-    for dn in (-30, 30):
+    for dn in (-10, 10):
         print(f"N {N_TOTAL + dn} -> {I_int * (N_TOTAL + dn) / N_TOTAL * 1e3:.4f} mT m / A")
     try:
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
