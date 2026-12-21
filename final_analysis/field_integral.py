@@ -4,9 +4,9 @@ Field integral of the final LLF1 solenoid
 
 Coil (as built):
   - 3D-printed PETG barrel, 28 mm bore, 34 mm outer diameter, 190 mm winding length
-  - one layer of paper (~0.1 mm) between the barrel and the first layer
+  - one layer of paper (~0.1 mm) between the barrel and the first layer, and between every two layers
   - 7 layers of 1.15 mm enamelled copper wire, about 135 turns per layer, N ~ 945
-  - radial spacing between layers 1.2 mm
+  - radial spacing between layers 1.3 mm (1.2 mm insulated wire + 0.1 mm paper)
 Glass: LLF1, 184 mm long, centred in the coil.
 
 For one layer of radius R, length l and turn density n_t, the on-axis field is
@@ -25,12 +25,13 @@ LAYERS = 7
 L_WIND = 0.190           # m, winding length
 R_BARREL = 0.017         # m, barrel outer radius (34 mm OD)
 PAPER = 0.0001           # m, one layer of paper
-LAYER_PITCH = 0.0012     # m, radial spacing between layers
+LAYER_PITCH = 0.0013     # m, radial spacing: 1.2 mm insulated wire + 0.1 mm paper between layers
 L_GLASS = 0.184          # m
 
 
-def layer_radii(r0=R_BARREL + PAPER, pitch=LAYER_PITCH):
-    return r0 + (np.arange(LAYERS) + 0.5) * pitch
+def layer_radii(r0=R_BARREL + PAPER, pitch=LAYER_PITCH, wire=0.0012):
+    """centre radius of each layer: first layer sits on the paper, then one pitch per layer"""
+    return r0 + wire / 2 + np.arange(LAYERS) * pitch
 
 
 def integral_closed_form(radii, a=L_GLASS / 2, current=1.0):
